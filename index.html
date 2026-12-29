@@ -13,8 +13,8 @@ layout: null
             --bg-color: #e6dfd5;      /* lichte, warme steenkleur van de pagina */
             --text-color: #4a443e;
             --donker: #101113;        /* bijna zwart: sluit aan op de fotoachtergrond */
+            --gloed: #59544f;         /* vervaagde rand rond de foto's */
             --licht: #f3ede4;         /* tekst op donker */
-            --licht-zacht: #b9afa3;   /* rustige tekst op donker */
             --white: #ffffff;
         }
 
@@ -80,20 +80,17 @@ layout: null
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 320px));
             justify-content: center;
-            gap: 20px;
+            gap: 60px;
+            padding-top: 30px;
             width: 90%;
-            max-width: 1000px;
+            max-width: 1080px;
             padding-bottom: 50px;
             position: relative;
             z-index: 1;
         }
 
         .card {
-            background: var(--donker);
-            color: var(--licht);
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 6px 18px rgba(46,42,38,0.18);
+            text-align: center;
             cursor: pointer;
             transition: transform 0.3s ease;
         }
@@ -105,11 +102,13 @@ layout: null
             width: 100%;
             aspect-ratio: 3 / 4; /* Staand, net als de meeste foto's */
             object-fit: cover;
+            border-radius: 16px;
+            box-shadow: 0 0 28px 8px var(--gloed); /* Zachte overgang naar de pagina */
         }
 
-        .card-content { padding: 15px; }
+        .card-content { padding: 38px 5px 0; } /* Naam staat net onder de vervaagde rand */
         .card h3 { margin: 0 0 10px; font-size: 1.2em; font-weight: 500; overflow-wrap: anywhere; }
-        .card p { margin: 0; font-size: 0.9em; color: var(--licht-zacht); }
+        .card p { margin: 0; font-size: 0.9em; }
 
         .modal {
             display: none;
@@ -188,9 +187,9 @@ layout: null
             header { margin-top: 95px; padding: 15px; }
             .modal-content { width: 95%; padding: 15px; }
             .nav-btn { width: 44px; height: 44px; }
-            .gallery { grid-template-columns: 1fr 1fr; gap: 12px; }
-            .card { border-radius: 14px; }
-            .card-content { padding: 12px; }
+            .gallery { grid-template-columns: 1fr 1fr; gap: 34px 30px; width: 86%; }
+            .card img { border-radius: 12px; box-shadow: 0 0 16px 4px var(--gloed); }
+            .card-content { padding-top: 24px; }
             .card h3 { font-size: 1.05em; margin-bottom: 6px; }
         }
     </style>
