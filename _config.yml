@@ -1,0 +1,9 @@
+# Instellingen van de website
+
+# Vul tussen de aanhalingstekens een e-mailadres in om onderaan de site
+# een contactgedeelte te tonen. Leeg laten = geen contactgedeelte.
+# Let op: dit adres is dan voor iedereen zichtbaar.
+contact_email: ""
+
+exclude:
+  - README.md

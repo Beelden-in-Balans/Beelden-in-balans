@@ -1,9 +1,12 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Beelden Galerij</title>
+    <title>Beelden in Balans</title>
     <style>
         /* RUSTIG EN ROND ONTWERP */
         :root {
@@ -118,8 +121,11 @@
             background: var(--bg-color);
             border-radius: 20px;
             padding: 20px;
+            box-sizing: border-box;
             width: 90%;
             max-width: 600px;
+            max-height: 95vh;
+            overflow-y: auto;
             text-align: center;
             position: relative;
         }
@@ -141,7 +147,7 @@
 
         .carousel img {
             width: 100%;
-            height: 550px; /* Dit maakt de foto's een flink stuk groter */
+            height: min(550px, 60vh); /* Groot, maar past altijd op het scherm */
             border-radius: 15px;
             object-fit: contain; 
         }
@@ -161,6 +167,22 @@
         .prev-btn { left: 10px; }
         .next-btn { right: 10px; }
         .modal-desc { margin-top: 15px; font-size: 1em; line-height: 1.5; }
+        #modal-title { margin: 0 35px 15px; font-weight: 500; overflow-wrap: anywhere; }
+
+        .contact {
+            text-align: center;
+            padding: 0 20px 50px;
+        }
+        .contact h2 { font-weight: 300; color: #4a4a4a; }
+        .contact a { color: inherit; overflow-wrap: anywhere; }
+
+        /* Telefoons */
+        @media (max-width: 600px) {
+            .banner { height: 180px; }
+            header { margin-top: 95px; padding: 15px; }
+            .modal-content { width: 95%; padding: 15px; }
+            .nav-btn { width: 44px; height: 44px; }
+        }
     </style>
 </head>
 <body>
@@ -176,6 +198,13 @@
 
     <div class="gallery" id="gallery"></div>
 
+    {% if site.contact_email and site.contact_email != "" %}
+    <section class="contact">
+        <h2>Contact</h2>
+        <p>Vragen over een beeld? Mail naar <a href="mailto:{{ site.contact_email | escape }}">{{ site.contact_email | escape }}</a></p>
+    </section>
+    {% endif %}
+
     <div class="modal" id="modal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModal()">&times;</span>
@@ -190,48 +219,98 @@
     </div>
 
     <script>
-        // DATABASE
-        const beeldenData = [
-            {
-                titel: "Liefde in Steen",
-                map: "Beelden/liefde-in-steen/",
-                korte_beschrijving: "Een abstract beeld gemaakt van speksteen.",
-                beschrijving: "Dit beeld is gemaakt in 2025. Het representeert de zachte vormen van de natuur.",
-                fotos: ["Foto1.jpg", "Foto2.jpg"] 
-            },
-            {
-                titel: "Vogel in Vlucht",
-                map: "Beelden/vogel-in-vlucht/",
-                korte_beschrijving: "Bronzen sculptuur op houten sokkel.",
-                beschrijving: "Een dynamisch beeld dat het moment van opstijgen vastlegt.",
-                fotos: ["Vogel1.jpg"]
-            }
+        // Deze lijst wordt automatisch gevuld met alle bestanden in de map "Beelden".
+        // Je hoeft hier niets aan te passen: zie README.md voor uitleg.
+        const bestanden = [
+            {% for bestand in site.static_files %}{% assign begin = bestand.path | slice: 0, 9 %}{% if begin == "/Beelden/" %}{{ bestand.path | jsonify }},
+            {% endif %}{% endfor %}
         ];
 
         const gallery = document.getElementById('gallery');
+        let beeldenData = [];
         let currentItem = null;
         let currentPhotoIndex = 0;
 
-        beeldenData.forEach((beeld, index) => {
+        const opVolgorde = (a, b) => a.localeCompare(b, 'nl', { numeric: true });
+        const naarUrl = pad => pad.split('/').slice(1).map(encodeURIComponent).join('/');
+
+        // Maakt van elke map een beeld: de mapnaam is de naam van het beeld
+        function maakBeelden() {
+            const mappen = new Map();
+            bestanden.forEach(pad => {
+                const delen = pad.split('/'); // "", "Beelden", mapnaam, bestandsnaam
+                if (delen.length !== 4) return;
+                const naam = delen[2];
+                if (!mappen.has(naam)) {
+                    mappen.set(naam, { titel: naam, korte_beschrijving: '', beschrijving: '', fotos: [], tekst: null });
+                }
+                const beeld = mappen.get(naam);
+                if (/\.(jpe?g|png|webp|gif)$/i.test(pad)) beeld.fotos.push(pad);
+                if (delen[3].toLowerCase() === 'tekst.txt') beeld.tekst = pad;
+            });
+            const beelden = [...mappen.values()].filter(beeld => beeld.fotos.length > 0);
+            beelden.forEach(beeld => { beeld.fotos = beeld.fotos.sort(opVolgorde).map(naarUrl); });
+            return beelden;
+        }
+
+        // Leest tekst.txt met de regels "Naam:", "Kort:" en "Beschrijving:"
+        async function leesTekst(beeld) {
+            if (!beeld.tekst) return;
+            try {
+                const antwoord = await fetch(naarUrl(beeld.tekst));
+                if (!antwoord.ok) return;
+                const velden = { naam: 'titel', kort: 'korte_beschrijving', beschrijving: 'beschrijving' };
+                let veld = null;
+                (await antwoord.text()).split(/\r?\n/).forEach(regel => {
+                    const match = regel.match(/^\s*(naam|kort|beschrijving)\s*:\s*(.*)$/i);
+                    if (match) {
+                        veld = velden[match[1].toLowerCase()];
+                        if (match[2].trim()) beeld[veld] = match[2].trim();
+                    } else if (veld === 'beschrijving') {
+                        beeld.beschrijving += '\n' + regel; // beschrijving mag meer regels hebben
+                    }
+                });
+                beeld.beschrijving = beeld.beschrijving.trim();
+            } catch (fout) {
+                // Zonder tekst tonen we gewoon de naam en de foto's
+            }
+        }
+
+        function maakKaart(beeld, index) {
             const card = document.createElement('div');
             card.className = 'card';
-            // OPGEZLOST: this.onerror=null toegevoegd om oneindig herladen te voorkomen
-            card.innerHTML = `
-                <img src="${beeld.map}${beeld.fotos[0]}" alt="${beeld.titel}" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300?text=Geen+Foto'">
-                <div class="card-content">
-                    <h3>${beeld.titel}</h3>
-                    <p>${beeld.korte_beschrijving}</p>
-                </div>
-            `;
+            const img = document.createElement('img');
+            img.src = beeld.fotos[0];
+            img.alt = beeld.titel;
+            img.loading = 'lazy';
+            const inhoud = document.createElement('div');
+            inhoud.className = 'card-content';
+            const titel = document.createElement('h3');
+            titel.textContent = beeld.titel;
+            const tekst = document.createElement('p');
+            tekst.textContent = beeld.korte_beschrijving;
+            inhoud.append(titel, tekst);
+            card.append(img, inhoud);
             card.onclick = () => openModal(index);
             gallery.appendChild(card);
-        });
+        }
+
+        async function start() {
+            const beelden = maakBeelden();
+            await Promise.all(beelden.map(leesTekst));
+            beeldenData = beelden.sort((a, b) => opVolgorde(a.titel, b.titel));
+            beeldenData.forEach(maakKaart);
+        }
+        start();
 
         function openModal(index) {
             currentItem = beeldenData[index];
             currentPhotoIndex = 0;
             document.getElementById('modal-title').innerText = currentItem.titel;
             document.getElementById('modal-desc').innerText = currentItem.beschrijving;
+            document.querySelectorAll('.nav-btn').forEach(knop => {
+                knop.style.display = currentItem.fotos.length > 1 ? '' : 'none';
+            });
             updateModalImage();
             document.getElementById('modal').style.display = 'flex';
         }
@@ -249,12 +328,8 @@
 
         function updateModalImage() {
             const imgEl = document.getElementById('modal-img');
-            imgEl.src = currentItem.map + currentItem.fotos[currentPhotoIndex];
-            // OPGEZLOST: Ook hier de veilige onerror toegepast
-            imgEl.onerror = function() {
-                this.onerror=null; 
-                this.src='https://via.placeholder.com/600x400?text=Foto+niet+gevonden';
-            };
+            imgEl.src = currentItem.fotos[currentPhotoIndex];
+            imgEl.alt = currentItem.titel;
         }
 
         window.onclick = function(event) {
