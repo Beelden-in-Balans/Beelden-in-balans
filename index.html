@@ -10,9 +10,11 @@ layout: null
     <style>
         /* RUSTIG EN ROND ONTWERP */
         :root {
-            --bg-color: #f9f6f0;
-            --text-color: #5a5a5a;
-            --accent-color: #d1c7bd;
+            --bg-color: #e6dfd5;      /* lichte, warme steenkleur van de pagina */
+            --text-color: #4a443e;
+            --donker: #101113;        /* bijna zwart: sluit aan op de fotoachtergrond */
+            --licht: #f3ede4;         /* tekst op donker */
+            --licht-zacht: #b9afa3;   /* rustige tekst op donker */
             --white: #ffffff;
         }
 
@@ -66,7 +68,7 @@ layout: null
 
         h1 {
             font-weight: 300;
-            color: #4a4a4a;
+            color: #2e2a26;
         }
 
         p.description {
@@ -76,7 +78,8 @@ layout: null
 
         .gallery {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(250px, 320px));
+            justify-content: center;
             gap: 20px;
             width: 90%;
             max-width: 1000px;
@@ -86,10 +89,11 @@ layout: null
         }
 
         .card {
-            background: var(--white);
+            background: var(--donker);
+            color: var(--licht);
             border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            box-shadow: 0 6px 18px rgba(46,42,38,0.18);
             cursor: pointer;
             transition: transform 0.3s ease;
         }
@@ -97,14 +101,15 @@ layout: null
         .card:hover { transform: translateY(-5px); }
 
         .card img {
+            display: block;
             width: 100%;
-            height: 200px;
+            aspect-ratio: 3 / 4; /* Staand, net als de meeste foto's */
             object-fit: cover;
         }
 
         .card-content { padding: 15px; }
-        .card h3 { margin: 0 0 10px; font-size: 1.2em; font-weight: 500; }
-        .card p { margin: 0; font-size: 0.9em; color: #888; }
+        .card h3 { margin: 0 0 10px; font-size: 1.2em; font-weight: 500; overflow-wrap: anywhere; }
+        .card p { margin: 0; font-size: 0.9em; color: var(--licht-zacht); }
 
         .modal {
             display: none;
@@ -118,7 +123,8 @@ layout: null
         }
 
         .modal-content {
-            background: var(--bg-color);
+            background: var(--donker);
+            color: var(--licht);
             border-radius: 20px;
             padding: 20px;
             box-sizing: border-box;
@@ -135,7 +141,7 @@ layout: null
             top: 15px; right: 20px;
             font-size: 1.5em;
             cursor: pointer;
-            color: var(--text-color);
+            color: var(--licht);
         }
 
         .carousel {
@@ -173,7 +179,7 @@ layout: null
             text-align: center;
             padding: 0 20px 50px;
         }
-        .contact h2 { font-weight: 300; color: #4a4a4a; }
+        .contact h2 { font-weight: 300; color: #2e2a26; }
         .contact a { color: inherit; overflow-wrap: anywhere; }
 
         /* Telefoons */
@@ -182,6 +188,10 @@ layout: null
             header { margin-top: 95px; padding: 15px; }
             .modal-content { width: 95%; padding: 15px; }
             .nav-btn { width: 44px; height: 44px; }
+            .gallery { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .card { border-radius: 14px; }
+            .card-content { padding: 12px; }
+            .card h3 { font-size: 1.05em; margin-bottom: 6px; }
         }
     </style>
 </head>
