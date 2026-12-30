@@ -157,20 +157,25 @@ layout: null
             object-fit: contain; 
         }
 
+        /* Alleen een pijltje, zodat het beeld goed zichtbaar blijft */
         .nav-btn {
-            background: rgba(255,255,255,0.7);
+            background: none;
             border: none;
-            border-radius: 50%;
-            width: 40px; height: 40px;
-            font-size: 1.2em;
+            padding: 0;
+            width: 44px; height: 64px;
+            font-size: 1.8em;
+            color: var(--licht);
+            text-shadow: 0 0 5px #000, 0 0 2px #000; /* Ook leesbaar op een lichte foto */
+            opacity: 0.8;
             cursor: pointer;
             position: absolute;
-            transition: background 0.3s;
+            transition: opacity 0.3s;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        .nav-btn:hover { background: var(--white); }
-        .prev-btn { left: 10px; }
-        .next-btn { right: 10px; }
+        .nav-btn:hover { opacity: 1; }
+        .prev-btn { left: 0; }
+        .next-btn { right: 0; }
         .modal-desc { margin-top: 15px; font-size: 1em; line-height: 1.5; }
         #modal-title { margin: 0 35px 15px; font-weight: 500; overflow-wrap: anywhere; }
 
@@ -186,7 +191,8 @@ layout: null
             .banner { height: 180px; }
             header { margin-top: 95px; padding: 15px; }
             .modal-content { width: 95%; padding: 15px; }
-            .nav-btn { width: 44px; height: 44px; }
+            .prev-btn { left: -12px; }
+            .next-btn { right: -12px; }
             .gallery { grid-template-columns: 1fr 1fr; gap: 34px 30px; width: 86%; }
             .card img { border-radius: 12px; box-shadow: 0 0 16px 4px var(--gloed); }
             .card-content { padding-top: 24px; }
